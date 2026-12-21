@@ -1,0 +1,14 @@
+
+**/target/
+**/node_modules/
+**/dist/
+.idea/
+*.iml
+.env
+.env.*
+!.env.example
+backend/src/main/resources/application.yml
+uploads/
+**/uploads/
+.DS_Store
+Thumbs.db
