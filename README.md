@@ -1,55 +1,117 @@
-# CivicPulse – Module 01: Smart Infrastructure Issue Reporting
+# CivicPulse – The Pulse of a Smarter City
 
-A runnable starter implementation with a Spring Boot 3 / Java 17 backend, PostgreSQL + Flyway, local photo storage, and React + TypeScript frontend.
+**AI-Powered Urban Infrastructure Reliability & Preventive Maintenance Intelligence Platform**
 
-## Prerequisites
-- JDK 17+
-- Maven 3.9+
-- Node.js 20+
-- Docker Desktop (recommended for PostgreSQL)
+CivicPulse aims to help cities improve infrastructure reliability through citizen reporting, infrastructure intelligence, preventive maintenance and data-driven decision-making.
 
-## Run PostgreSQL
-From the project root:
-```bash
-docker compose up -d
-```
+## Module 01: Smart Infrastructure Issue Reporting
 
-## Run backend
+The first module provides a platform for citizens to report urban infrastructure problems with descriptions, photographs and geographical coordinates.
+
+### Technology Stack
+
+- Java 17
+- Spring Boot 3.3.5
+- Spring Data JPA
+- PostgreSQL
+- Flyway Database Migration
+- React + TypeScript
+- Vite
+- Lucide React
+
+### Features
+
+- Submit infrastructure issue reports.
+- Upload multiple photo attachments.
+- Capture GPS coordinates.
+- Enter the location address.
+- Generate unique issue reference numbers.
+- Retrieve all submitted issues.
+- Retrieve an issue by ID or reference number.
+- Filter issues by category.
+- Store issue records and attachment metadata in PostgreSQL.
+
+### Issue Categories
+
+- ROAD_DAMAGE
+- WATER_LEAKAGE
+- DRAINAGE
+- STREETLIGHT
+- GARBAGE
+- OTHER
+
+### Backend API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/issues` | Submit an issue with photos |
+| GET | `/api/v1/issues` | Retrieve all issues |
+| GET | `/api/v1/issues/{id}` | Retrieve issue by ID |
+| GET | `/api/v1/issues/number/{number}` | Retrieve issue by reference |
+| GET | `/api/v1/issues/category/{category}` | Filter by category |
+
+### Run Locally
+
+**Prerequisites:** JDK 17+, Maven, PostgreSQL and Node.js.
+
+#### 1. Backend
+
+Configure your PostgreSQL connection in your local application configuration, then run:
+
 ```bash
 cd backend
 mvn spring-boot:run
 ```
-Backend: http://localhost:8080  
+
+Backend: http://localhost:8080
+
 Swagger UI: http://localhost:8080/swagger-ui/index.html
 
-## Run frontend
-In another terminal:
+#### 2. Frontend
+
+Open another terminal:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+
 Frontend: http://localhost:5173
 
-## Create a report
-The frontend submits `multipart/form-data` to `POST /api/v1/issues` with:
-- `issue`: JSON object containing category, title, description, address, latitude, longitude
-- `photos`: one or more image files (JPEG, PNG, WebP; max 5 MB each; max 5 files)
+### Database
 
-Example API categories: `ROAD_DAMAGE`, `WATER_LEAKAGE`, `DRAINAGE`, `STREETLIGHT`, `GARBAGE`, `OTHER`.
+PostgreSQL stores issue records and attachment metadata. Flyway manages database migrations.
 
-## API endpoints
-- `POST /api/v1/issues` – create report with photo evidence
-- `GET /api/v1/issues` – list reports (newest first)
-- `GET /api/v1/issues/{id}` – retrieve report by database ID
-- `GET /api/v1/issues/number/{issueNumber}` – retrieve by public reference
-- `GET /api/v1/issues/category/{category}` – filter by category
-- `GET /api/v1/attachments/{filename}` – retrieve an uploaded image
-- `GET /actuator/health` – health check
+### Project Structure
 
-## Important implementation notes
-- GPS coordinates are supplied by the browser's Geolocation API after the user grants permission. The user can also enter coordinates manually.
-- Address is currently entered by the user. Reverse geocoding is intentionally not included in this first module.
-- Images are stored in `backend/uploads` for local development. For deployment, replace local storage with private object storage such as S3 and use signed URLs or an authenticated download endpoint.
-- This module does not yet include authentication. The API is intended for local development; add Spring Security and user ownership before public deployment.
-- Issue IDs use a database-generated sequence-backed number and are suitable as public references for this prototype. For production, consider a dedicated allocation strategy and rate limiting.
+```text
+CivicPulse/
+├── backend/
+│   └── src/
+├── frontend/
+│   ├── src/
+│   ├── index.html
+│   └── package.json
+├── .gitignore
+└── README.md
+```
+
+### Development Status
+
+- [x] Module 01 backend implementation
+- [x] Database connection and migration
+- [x] Issue submission API
+- [x] Photo upload API
+- [x] Issue retrieval APIs
+- [x] API testing through Swagger UI
+- [ ] Complete frontend integration and validation
+- [ ] Authentication and authorization
+
+### Future Vision
+
+CivicPulse will progressively expand into infrastructure asset management, AI-powered issue classification, recurring failure detection, risk assessment, predictive maintenance, workforce optimization and urban infrastructure analytics.
+
+---
+
+**The Pulse of a Smarter City.**
