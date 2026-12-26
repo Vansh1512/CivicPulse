@@ -12,3 +12,6 @@ uploads/
 **/uploads/
 .DS_Store
 Thumbs.db
+dist/
+build/
+backend/application-local-backup.yml
