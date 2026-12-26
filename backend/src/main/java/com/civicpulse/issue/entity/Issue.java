@@ -19,12 +19,15 @@ public class Issue {
     @Enumerated(EnumType.STRING) @Column(nullable=false, length=30) private IssueStatus status = IssueStatus.SUBMITTED;
     @Column(name="reported_at", nullable=false) private OffsetDateTime reportedAt = OffsetDateTime.now();
     @Column(name="created_at", nullable=false) private OffsetDateTime createdAt = OffsetDateTime.now();
+    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="reported_by_user_id") private com.civicpulse.user.entity.User reportedBy;
     @OneToMany(mappedBy="issue", cascade=CascadeType.ALL, orphanRemoval=true) private List<IssueAttachment> attachments = new ArrayList<>();
 
     protected Issue() {}
     public Issue(String issueNumber, IssueCategory category, String title, String description, String address, BigDecimal latitude, BigDecimal longitude) {
         this.issueNumber=issueNumber; this.category=category; this.title=title; this.description=description; this.address=address; this.latitude=latitude; this.longitude=longitude;
     }
+    public void setReportedBy(com.civicpulse.user.entity.User user){this.reportedBy=user;}
+    public Long getReportedById(){return reportedBy==null?null:reportedBy.getId();}
     public void addAttachment(IssueAttachment attachment) { attachments.add(attachment); attachment.setIssue(this); }
     public Long getId(){return id;} public String getIssueNumber(){return issueNumber;} public IssueCategory getCategory(){return category;}
     public String getTitle(){return title;} public String getDescription(){return description;} public String getAddress(){return address;}

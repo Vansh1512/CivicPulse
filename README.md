@@ -1,117 +1,68 @@
-# CivicPulse – The Pulse of a Smarter City
+# CivicPulse – Module 01: Issue Reporting + Role-Based Authentication
 
-**AI-Powered Urban Infrastructure Reliability & Preventive Maintenance Intelligence Platform**
+## Stack confirmed in this project
+- Java 17 / Spring Boot 3.3.5
+- Spring Security + JWT bearer authentication
+- PostgreSQL 16 + Flyway migrations
+- React + TypeScript + Vite
+- Local photo storage for development
 
-CivicPulse aims to help cities improve infrastructure reliability through citizen reporting, infrastructure intelligence, preventive maintenance and data-driven decision-making.
+## Roles and account creation
+- `CITIZEN`: public self-registration through `/api/v1/auth/register`.
+- `MUNICIPAL_ADMIN`: bootstrapped on first backend startup from environment configuration.
+- `DEPARTMENT_OFFICER`: created by a Municipal Administrator.
+- `FIELD_WORKER`: created by a Department Officer, limited to that officer's department name.
 
-## Module 01: Smart Infrastructure Issue Reporting
+All four roles use `/api/v1/auth/login`. Employee creation is authenticated and role-checked by the backend. The browser cannot choose an employee role during public registration.
 
-The first module provides a platform for citizens to report urban infrastructure problems with descriptions, photographs and geographical coordinates.
+## Run PostgreSQL
+From the project root:
+```bash
+docker compose up -d
+```
 
-### Technology Stack
+## Configure the initial administrator (do this before first run)
+Set these environment variables in the terminal or IDE run configuration:
+- `CIVICPULSE_ADMIN_NAME`
+- `CIVICPULSE_ADMIN_EMAIL`
+- `CIVICPULSE_ADMIN_PASSWORD` (use a unique strong password)
+- `CIVICPULSE_JWT_SECRET` (at least 32 bytes; use a long random secret)
 
-- Java 17
-- Spring Boot 3.3.5
-- Spring Data JPA
-- PostgreSQL
-- Flyway Database Migration
-- React + TypeScript
-- Vite
-- Lucide React
+Development defaults exist in `application.yml` for local testing only. Do not use them in a deployed environment. The bootstrap account is created only if that email does not already exist. If the default account was already created, changing the environment variable does not reset its password.
 
-### Features
-
-- Submit infrastructure issue reports.
-- Upload multiple photo attachments.
-- Capture GPS coordinates.
-- Enter the location address.
-- Generate unique issue reference numbers.
-- Retrieve all submitted issues.
-- Retrieve an issue by ID or reference number.
-- Filter issues by category.
-- Store issue records and attachment metadata in PostgreSQL.
-
-### Issue Categories
-
-- ROAD_DAMAGE
-- WATER_LEAKAGE
-- DRAINAGE
-- STREETLIGHT
-- GARBAGE
-- OTHER
-
-### Backend API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/v1/issues` | Submit an issue with photos |
-| GET | `/api/v1/issues` | Retrieve all issues |
-| GET | `/api/v1/issues/{id}` | Retrieve issue by ID |
-| GET | `/api/v1/issues/number/{number}` | Retrieve issue by reference |
-| GET | `/api/v1/issues/category/{category}` | Filter by category |
-
-### Run Locally
-
-**Prerequisites:** JDK 17+, Maven, PostgreSQL and Node.js.
-
-#### 1. Backend
-
-Configure your PostgreSQL connection in your local application configuration, then run:
-
+## Run backend
 ```bash
 cd backend
 mvn spring-boot:run
 ```
-
 Backend: http://localhost:8080
 
-Swagger UI: http://localhost:8080/swagger-ui/index.html
-
-#### 2. Frontend
-
-Open another terminal:
-
+## Run frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-
 Frontend: http://localhost:5173
 
-### Database
+## Authentication API
+- `POST /api/v1/auth/register` – citizen registration.
+- `POST /api/v1/auth/login` – common login; returns JWT and user profile.
+- `GET /api/v1/users/me` – authenticated current profile.
+- `POST /api/v1/users/employees` – admin creates an officer; officer creates a field worker.
+- `GET /api/v1/users/employees` – administrator employee listing.
 
-PostgreSQL stores issue records and attachment metadata. Flyway manages database migrations.
+Send `Authorization: Bearer <token>` for protected endpoints. JWT expiry defaults to one hour. Passwords are stored using BCrypt.
 
-### Project Structure
+## Issue reporting integration
+- `POST /api/v1/issues` – authenticated citizens create reports with multipart issue JSON and photos.
+- `GET /api/v1/issues` – citizens receive only their own reports; Municipal Administrators receive all reports.
+- `GET /api/v1/issues/{id}` and `/number/{number}` – citizens can only retrieve their own reports.
+- Photo uploads remain limited to JPEG, PNG and WebP, max 5 MB each and max 5 photos.
 
-```text
-CivicPulse/
-├── backend/
-│   └── src/
-├── frontend/
-│   ├── src/
-│   ├── index.html
-│   └── package.json
-├── .gitignore
-└── README.md
-```
+The Citizen Dashboard reuses the existing issue form and loads the citizen's own reports. Existing V1 issue rows remain in the database; because they predate user ownership, their `reported_by_user_id` stays null and they are not shown in a citizen's personal report list.
 
-### Development Status
+## Current scope / next security work
+This is an initial integrated authentication baseline, not a production certification. Email OTP verification, password reset, mandatory first-login password change, login throttling, refresh-token rotation/revocation, audit events, department normalization, officer-to-issue routing, and field-worker task assignment/status workflows still need implementation. JWT is stored in `sessionStorage` for this frontend prototype; a production deployment should prefer secure HttpOnly cookies or an equivalent hardened token strategy.
 
-- [x] Module 01 backend implementation
-- [x] Database connection and migration
-- [x] Issue submission API
-- [x] Photo upload API
-- [x] Issue retrieval APIs
-- [x] API testing through Swagger UI
-- [ ] Complete frontend integration and validation
-- [ ] Authentication and authorization
-
-### Future Vision
-
-CivicPulse will progressively expand into infrastructure asset management, AI-powered issue classification, recurring failure detection, risk assessment, predictive maintenance, workforce optimization and urban infrastructure analytics.
-
----
-
-**The Pulse of a Smarter City.**
+Photo files are stored locally in `backend/uploads`; use private object storage and authenticated/signed downloads for production.
