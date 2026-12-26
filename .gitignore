@@ -15,3 +15,8 @@ Thumbs.db
 dist/
 build/
 backend/application-local-backup.yml
+
+# Generated local files
+*.log
+**/tsconfig.tsbuildinfo
+
